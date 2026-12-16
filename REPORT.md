@@ -135,3 +135,7 @@ Hansı düzgündür? Keçmiş dövrdə filialın real gəlirini görmək üçün
 
 ## 5. SQL injection
 `injection_demo.py` filial adı ilə axtaran iki funksiyanı müqayisə edir. `Yasamal' OR '1'='1` girişi sətir birləşdirmə ilə yazılmış funksiyada bütün 3 filialı qaytardı (hücum işlədi). Parametrli versiyada (`?`) eyni giriş bütöv mətn kimi filial adı axtarıldı və boş nəticə qayıtdı (hücum işləmədi). Dəyər SQL mətnindən ayrı ötürüldüyü üçün kod kimi icra olunmur.
+## 6. Maraqlı məsləhətlər
+
+1. **QUALIFY (DuckDB):** 5b sorğusunu `QUALIFY rnk <= 3` ilə ikinci CTE-siz yazdım (`queries/tip_qualify.sql`); nəticə eynidir (33 sətir), amma sorğu daha qısadır, çünki pəncərə funksiyasının nəticəsini alt sorğu olmadan filtrləmək olur.
+2. **Mermaid erDiagram:** əl ilə çəkdiyim ulduz sxemini `schema_diagram.md` faylında kodla yazdım; GitHub onu avtomatik diaqram kimi göstərir və sxem Git-də versiyalanır.
