@@ -106,3 +106,32 @@ branch_name  revenue_scd2  revenue_scd1  difference  difference_pct
   Nərimanov     413208.56     423359.23    10150.67            2.46
     Yasamal     470992.76     468191.92    -2800.84           -0.59
 ```
+
+## 4. Şərhlər
+
+### 5b. RANK və ya DENSE_RANK
+DENSE_RANK seçildi: iki film bərabər gəlir gətirsə, ikisi də eyni yeri tutur və sonrakı yer itmir, ona görə hər ay "top-3" tam üç yer (rnk 1, 2, 3) qaytarır. RANK istifadə olunsaydı, bərabərlikdən sonra yer nömrəsi atlanardı (məs. 1, 1, 3).
+
+### 5c. Aylıq artım
+İlk ay üçün `prev_revenue` və `growth_pct` boşdur (NaN), çünki əvvəlki ay yoxdur. `LAG` hər filial daxilində (PARTITION BY branch_name) əvvəlki ayın gəlirini gətirir.
+
+### 5d. Satılmamış filmlər
+Nəticə boşdur: 300 filmin hamısı ən azı bir dəfə satılıb. Bu normaldır, çünki 25 000 satış 300 filmə paylanıb.
+
+### 5e. SCD 2 və SCD 1 fərqi
+SCD 2 hər satışı tamaşaçının o anda qüvvədə olan filialına yazır, SCD 1 isə bütün keçmiş satışları tamaşaçının cari filialına köçürür.
+
+| Filial | SCD 2 | SCD 1 | Fərq | Fərq % |
+|---|---|---|---|---|
+| Binəqədi | 415952.23 | 408602.40 | -7349.83 | -1.77 |
+| Nərimanov | 413208.56 | 423359.23 | +10150.67 | +2.46 |
+| Yasamal | 470992.76 | 468191.92 | -2800.84 | -0.59 |
+
+Üç fərqin cəmi sıfırdır (-7349.83 + 10150.67 - 2800.84 = 0): ümumi gəlir dəyişmir, yalnız filiallar arasında paylanma dəyişir. Nərimanov SCD 1-də 10150.67 (2,46%) artıq görünür, çünki digər filiallardan köçən tamaşaçıların köhnə satışları ona yazılır.
+Hansı düzgündür? Keçmiş dövrdə filialın real gəlirini görmək üçün SCD 2 (rəhbər üçün tarixi hesabat). Tamaşaçı bazasına indiki baxışla baxmaq üçün (məs. cari filialların müştəri sayı) SCD 1 daha uyğundur.
+
+### 5f. İndeks
+5b sorğusu üçün `fact_ticket_sales(item_key)` üzərində indeks yaradıldı. Total Time 0,0239 s-dən 0,0189 s-ə düşdü, lakin plan dəyişmədi: fakt cədvəli yenə Sequential Scan ilə oxunur. Sorğu bütün 25 000 sətri aqreqasiya etdiyi üçün indeks fayda vermir; fərq təsadüfi dəyişmədir. İndeks selektiv nöqtə sorğularında (məs. `WHERE item_key = 5`) faydalıdır.
+
+## 5. SQL injection
+`injection_demo.py` filial adı ilə axtaran iki funksiyanı müqayisə edir. `Yasamal' OR '1'='1` girişi sətir birləşdirmə ilə yazılmış funksiyada bütün 3 filialı qaytardı (hücum işlədi). Parametrli versiyada (`?`) eyni giriş bütöv mətn kimi filial adı axtarıldı və boş nəticə qayıtdı (hücum işləmədi). Dəyər SQL mətnindən ayrı ötürüldüyü üçün kod kimi icra olunmur.
