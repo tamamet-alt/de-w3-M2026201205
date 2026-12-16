@@ -1,0 +1,1 @@
+CREATE INDEX idx_fact_item ON fact_ticket_sales(item_key);
